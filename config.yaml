@@ -183,7 +183,7 @@ rss_feed_sources:
     url: "https://zenn.dev/topics/security/feed"
     priority: low
   - name: "Zenn topic:agent"
-    url: "https://zenn.dev/topics/agent"
+    url: "https://zenn.dev/topics/agent/feed"
     priority: low
 
 mixer:
