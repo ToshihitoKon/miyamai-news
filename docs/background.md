@@ -598,28 +598,26 @@ R2 のキー構成（台本の受け渡しと状態のキーは「RemoteState / 
   スラッシュコマンドや skill として展開されうる。防ぐため、AiCli は agy に
   `--disable-slash-commands` を渡す。
 - agy 組み込みの URL 取得ツール（`read_url_content`）は、Shift_JIS のページなどで agy ごと
-  落ちることがある。AiCli はツールを絞っていないので、extractor のプロンプトで使用を禁止し、
-  MCP 経由の `fetch_readable` を使わせる。
-- extractor.prompt.erb は `bin` を見分けず、「`fetch_readable` が使えればそれ、無ければ
+  落ちることがある。AiCli はツールを絞っていないため、extractor のプロンプトで使用を禁止し、
+  MCP 経由の `convert_to_markdown` を使わせる。
+- extractor.prompt.erb は `bin` を見分けず、「`convert_to_markdown` が使えればそれ、無ければ
   `WebFetch`」とツールの有無で分岐させる。モデルが自分の実行バイナリ名を認識している保証が
-  なく、バイナリ名で分岐させるとどちらにも該当せずクラッシュが再発しかねないため。
-- `fetch_readable` は `fetch-mcp`（npm `mcp-fetch-server`）を project scope の agy プラグイン
-  （`.agents/plugins/fetch-tools/`）として入れて使う。agy の MCP 登録はグローバル設定に
-  書かれるため、リポジトリにコミットできるプラグインにしている。
+  なく、バイナリ名で分岐させるとどちらにも該当せずクラッシュが再発しかねないため、ツールの
+  有無で判定する。
+- `convert_to_markdown` は `markitdown-mcp`（PyPI `markitdown-mcp`）を project scope の agy
+  プラグイン（`.agents/plugins/fetch-tools/`）として入れて使う。agy の MCP 登録はグローバル設定に
+  書かれるため、リポジトリにコミットできるプラグインにしている。以前の `mcp-fetch-server` は
+  charset や Content-Type を見ず、Shift_JIS の文字化けや PDF 生バイナリ返却によるエラーを起こす
+  ため、HTML に加えて PDF や文字コード判定にも対応する `markitdown-mcp` へ切り替えた。
   - パッケージのバージョンを固定する。未固定だと定期実行のたびに最新版を解決し、上流の
-    破壊的変更やレジストリ障害がそのまま本番の障害になるため。
-  - `DEFAULT_LIMIT` を上げているのは、既定では extractor がメイン候補に求める 3 観点を書くには
-    本文が短く切れすぎるため。無制限にはしない（全記事の本文がプロンプトに乗るとトークンが
-    膨らむため）。
-  - extractor を agy で動かす環境には `npx` が要る。
-- プラグインが読み込まれないワークスペースで agy を動かすと、`fetch_readable` のフォールバック
-  先の `WebFetch` が agy に無いため、`read_url_content` に戻ってクラッシュが再発しうる。
-  実行ディレクトリがリポジトリルートである限り起きないが、変えるときはこの項目を確認すること。
-- **`fetch-mcp` は charset を見ないため、Shift_JIS ページの日本語が復元できない形で化ける。**
-  extractor のプロンプトで、文字化けした記事はファクトシートにも used_news にも採用しない
-  よう指示している（タイトルや要約からの推測で埋め合わせるのを防ぐため）。**結果として
-  Shift_JIS で配信しているサイトの記事は番組から恒常的に落ちる**（agy のクラッシュを止める
-  ために受け入れたトレードオフで、別のバグではない）。
+    破壊的変更やレジストリ障害がそのまま本番の障害になるため、固定する。
+  - extractor を agy で動かす環境には `uvx` が要る。
+- プラグインが読み込まれないワークスペースで agy を動かすと、`convert_to_markdown` の
+  フォールバック先の `WebFetch` が agy に無いため、`read_url_content` に戻ってクラッシュが
+  再発しうる。実行ディレクトリがリポジトリルートである限り起きないが、変えるときはこの項目を
+  確認すること。
+- 取得結果が文字化けしていた場合は、タイトルや要約からの推測で内容を埋め合わせるのを防ぐため、
+  extractor のプロンプトでファクトシートにも used_news にも採用しないよう指示している。
 - `Internal::AiCli.run` は `ai_agent.print_timeout` を `--print-timeout` として渡す。extractor は
   agy の既定の時間では足りないことがあるため。打ち切りは終了コードに表れないことがあるので、
   終了コードに加えて stderr の目印でも検知する。打ち切りを検知したら `cleanup_paths_on_timeout` の
