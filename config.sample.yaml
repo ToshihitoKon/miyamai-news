@@ -49,6 +49,8 @@ voicepeak:
   mid_pause_sec: 1.0
   # 台本中の [interval:long] タグ（カテゴリ／トピックの転換）で挟む無音の秒数。
   long_pause_sec: 2.0
+  # 話速（50〜200 の整数）。未指定時は VOICEPEAK の既定の話速になる。
+  # speed: 110
 
 # 台本生成・整形に使う AI CLI の設定。
 ai_agent:

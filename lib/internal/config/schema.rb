@@ -37,6 +37,7 @@ module Internal
       attribute :chunk_gap_sec, Types::Coercible::Float
       attribute :mid_pause_sec, Types::Coercible::Float
       attribute :long_pause_sec, Types::Coercible::Float
+      attribute? :speed, Types::Strict::Integer.constrained(gteq: 50, lteq: 200)
     end
 
     class AiAgent < Base
