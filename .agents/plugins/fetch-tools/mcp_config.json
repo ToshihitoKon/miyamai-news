@@ -1,11 +1,8 @@
 {
   "mcpServers": {
-    "fetch": {
-      "command": "npx",
-      "args": ["-y", "mcp-fetch-server@1.1.2"],
-      "env": {
-        "DEFAULT_LIMIT": "20000"
-      }
+    "markitdown": {
+      "command": "uvx",
+      "args": ["markitdown-mcp==0.0.1a7"]
     }
   }
 }
