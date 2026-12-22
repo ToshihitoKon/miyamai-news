@@ -31,8 +31,8 @@ voicepeak:
 
 ai_agent:
   bin: agy
-  model: 'gemini-4-hydrogen-medium'
-  used_fix_model: 'gemini-4-hydrogen-medium'
+  model: 'gemini-helium-medium'
+  used_fix_model: 'gemini-helium-medium'
   used_fix_max_retries: 2
   print_timeout: '15m'
 
