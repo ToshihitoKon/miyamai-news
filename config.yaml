@@ -28,6 +28,7 @@ voicepeak:
   chunk_gap_sec: 0.4
   mid_pause_sec: 1.3
   long_pause_sec: 1.5
+  speed: 113
 
 ai_agent:
   bin: agy

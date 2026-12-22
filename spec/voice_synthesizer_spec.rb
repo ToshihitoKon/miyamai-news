@@ -491,6 +491,45 @@ RSpec.describe VoiceSynthesizer do
 
       expect(Open3).not_to have_received(:popen3)
     end
+
+    context "with voicepeak.speed" do
+      let(:synth) { described_class.new(work_dir: work_dir, episode: episode) }
+      let(:chunks) { [{ text: "一つ目。", pause: :short }] }
+      let(:wav_dir) { File.join(work_dir, "check") }
+      let(:commands) { [] }
+
+      before do
+        allow(Open3).to receive(:popen3) do |*cmd|
+          commands << cmd
+          File.write(cmd[cmd.index("--out") + 1], "fake wav")
+          [StringIO.new, StringIO.new, StringIO.new, fake_wait_thr(success_status)]
+        end
+      end
+
+      it "does not pass --speed when unset" do
+        synth.synthesize_wavs(chunks, wav_dir)
+
+        expect(commands.first).not_to include("--speed")
+      end
+
+      it "passes the configured value as --speed" do
+        allow(Config.voicepeak).to receive(:speed).and_return(110)
+
+        synth.synthesize_wavs(chunks, wav_dir)
+
+        expect(commands.first.each_cons(2)).to include(["--speed", "110"])
+      end
+
+      it "synthesizes again instead of reusing a wav made at another speed" do
+        default_speed_path = synth.synthesize_wavs(chunks, wav_dir)
+        allow(Config.voicepeak).to receive(:speed).and_return(110)
+
+        faster_path = synth.synthesize_wavs(chunks, wav_dir)
+
+        expect(faster_path).not_to eq(default_speed_path)
+        expect(commands.size).to eq(2)
+      end
+    end
   end
 
   describe "#concat_to_mp3" do

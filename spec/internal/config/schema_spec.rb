@@ -45,6 +45,31 @@ RSpec.describe Internal::Config do
     end
   end
 
+  describe Internal::Config::Voicepeak do
+    def build(**overrides)
+      described_class.new({
+        bin: "voicepeak", interval_sec: 1, max_retries: 4, retry_base_sec: 2, timeout_sec: 10,
+        chunk_gap_sec: 0.4, mid_pause_sec: 1.0, long_pause_sec: 2.0
+      }.merge(overrides))
+    end
+
+    it "leaves speed nil when absent" do
+      expect(build.speed).to be_nil
+    end
+
+    [50, 200].each do |speed|
+      it "accepts speed #{speed}" do
+        expect(build(speed: speed).speed).to eq(speed)
+      end
+    end
+
+    [49, 201, 1.1].each do |speed|
+      it "rejects speed #{speed}" do
+        expect { build(speed: speed) }.to raise_error(Dry::Struct::Error, /speed/)
+      end
+    end
+  end
+
   describe Internal::Config::RssFeedSource do
     it "requires url" do
       expect { described_class.new(name: "none") }.to raise_error(Dry::Struct::Error, /url/)

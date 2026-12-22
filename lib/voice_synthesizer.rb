@@ -104,11 +104,13 @@ class VoiceSynthesizer
   def voice_path = File.join(@work_dir, "voice_#{@date_tag}_#{@slot}.mp3")
 
   def wav_chunk_path(wav_dir, index, text)
-    digest = Digest::SHA256.hexdigest(text)[0, 8]
+    digest = Digest::SHA256.hexdigest([text, speed].compact.join("\0"))[0, 8]
     File.join(wav_dir, format("%04d_%s.wav", index, digest))
   end
 
   def voicepeak_bin = Config.voicepeak.bin
+
+  def speed = Config.voicepeak.speed
 
   # 各チャンク合成後に空ける秒数。
   def interval_sec = Config.voicepeak.interval_sec
@@ -148,8 +150,9 @@ class VoiceSynthesizer
     succeeded = false
     start = Internal::EpisodeLogger.start_timer
 
+    speed_args = speed ? ["--speed", speed.to_s] : []
     stdin, stdout, stderr, wait_thr = Open3.popen3(
-      voicepeak_bin, "--narrator", NARRATOR, "--say", text, "--out", out_path,
+      voicepeak_bin, "--narrator", NARRATOR, *speed_args, "--say", text, "--out", out_path,
       pgroup: true
     )
     stdin.close
